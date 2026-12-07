@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>ЯмалБет LIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #040914; --panel: rgba(11, 23, 48, 0.84); --border: rgba(0, 240, 255, 0.25);
+      --cyan: #00f0ff; --orange: #ff6b00; --amber: #ffb703; --green: #10b981; --red: #ff3355;
+      --text: #f4f9ff; --muted: #8ca6c9; --sans: 'Montserrat', sans-serif; --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%; min-height: -webkit-fill-available;
+      background: var(--bg); color: var(--text); font-family: var(--sans);
+      -webkit-text-size-adjust: 100%; overflow-x: clip;
+    }
+    body {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    }
+    button, input, select { font-family: inherit; touch-action: manipulation; }
+    input, select { font-size: 16px; }
+    #snow { position: fixed; inset: 0; width: 100vw; height: 100%; min-height: 100dvh; z-index: 0; pointer-events: none; }
+    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 900px) { .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; align-items: start; } }
+    .card { background: var(--panel); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-weight: 900; font-size: 15px; color: var(--cyan); }
+    .row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pill, .btn, .user-btn, .bal {
+      min-height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(4, 9, 20, 0.88); border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 10px; padding: 6px 10px; font-family: var(--mono); font-size: 11px; color: #fff; cursor: pointer;
+    }
+    .pill.ok { border-color: rgba(16, 185, 129, 0.5); color: #34d399; }
+    .pill.err { border-color: rgba(255, 183, 3, 0.5); color: var(--amber); }
+    .user-btn.adm { border-color: var(--amber); color: var(--amber); }
+    .bal { border-color: rgba(255, 183, 3, 0.45); color: var(--amber); cursor: default; font-weight: 800; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .head h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge { font-family: var(--mono); font-size: 10px; color: var(--cyan); background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.3); padding: 3px 8px; border-radius: 999px; }
+    .badge.warn { color: var(--amber); background: rgba(255, 183, 3, 0.16); border-color: rgba(255, 183, 3, 0.45); }
+    .badge.refund { color: #cbd5e1; background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.4); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 8px; }
+    @media (max-width: 520px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric { background: rgba(4, 9, 20, 0.78); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 11px; padding: 8px; }
+    .metric small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+    .metric strong { display: block; font-family: var(--mono); font-size: 14px; margin-top: 2px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+    @media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
+    .box { background: rgba(4, 9, 20, 0.78); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 11px; padding: 8px 10px; }
+    .lbl { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; min-height: 40px; background: rgba(13, 27, 54, 0.92); border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 8px; padding: 8px 10px; color: #fff; font-family: var(--mono); font-size: 16px; font-weight: 700; outline: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    select { padding-right: 28px; }
+    input[type="date"] { min-height: 40px; line-height: 1.2; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) hue-rotate(170deg); }
+    .shifts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .s-btn {
+      min-height: 40px; background: rgba(13, 27, 54, 0.75); border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted); border-radius: 8px; padding: 8px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .s-btn.active { background: linear-gradient(135deg, rgba(255, 107, 0, 0.3), rgba(0, 240, 255, 0.2)); border-color: var(--orange); color: #fff; }
+    .grades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
+    @media (max-width: 640px) { .grades { grid-template-columns: repeat(4, 1fr); } }
+    .g-btn {
+      min-height: 38px; background: rgba(4, 9, 20, 0.8); border: 1px solid rgba(56, 189, 248, 0.22); color: var(--muted);
+      border-radius: 9px; padding: 7px 3px; font-family: var(--mono); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .g-btn.active { background: linear-gradient(135deg, var(--orange), #d94e00); border-color: var(--amber); color: #fff; }
+    .sel-card {
+      background: rgba(4, 9, 20, 0.82); border: 1px solid rgba(0, 240, 255, 0.28); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .picks { display: flex; gap: 7px; }
+    .p-btn {
+      min-width: 96px; min-height: 44px; padding: 7px 9px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(16, 32, 64, 0.9); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .p-btn.active { background: linear-gradient(135deg, var(--orange), #d94e00); border-color: var(--amber); }
+    .p-btn small { font-size: 9px; font-weight: 800; text-transform: uppercase; opacity: 0.85; }
+    .p-btn strong { font-family: var(--mono); font-size: 13px; margin-top: 2px; }
+    .sub-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; align-items: end; }
+    @media (max-width: 480px) { .sub-row { grid-template-columns: 1fr; } }
+    .main-btn {
+      width: 100%; min-height: 44px; padding: 11px; border: none; border-radius: 11px; background: linear-gradient(135deg, var(--orange), #ff2a85);
+      color: #fff; font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer;
+    }
+    .main-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sec-btn {
+      width: 100%; min-height: 42px; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #041022; font-weight: 900; font-size: 11px; text-transform: uppercase; cursor: pointer; margin-top: 8px;
+    }
+    .sec-btn.sm { min-height: 36px; padding: 7px 10px; margin-top: 0; font-size: 10px; }
+    .sec-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .sec-btn.green { background: linear-gradient(135deg, var(--green), #059669); color: #fff; }
+    .sec-btn.amber { background: linear-gradient(135deg, var(--amber), var(--orange)); color: #041022; }
+    .sec-btn.red { background: linear-gradient(135deg, var(--red), #be123c); color: #fff; }
+    .sec-btn.ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .list { display: flex; flex-direction: column; gap: 7px; }
+    .item {
+      background: rgba(4, 9, 20, 0.8); border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 11px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .item.won { border-color: var(--green); background: rgba(16, 185, 129, 0.12); }
+    .item.lost { border-color: var(--red); background: rgba(255, 51, 85, 0.1); }
+    .item.refunded { border-color: rgba(148, 163, 184, 0.5); background: rgba(148, 163, 184, 0.08); }
+    .item.adm { border-color: rgba(255, 183, 3, 0.65); }
+    .item.banned { border-color: rgba(255, 51, 85, 0.75); background: rgba(255, 51, 85, 0.09); }
+    .meta { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .pwd-badge {
+      display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 800;
+      color: var(--cyan); background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 6px; padding: 2px 7px; margin-top: 4px; -webkit-user-select: all; user-select: all;
+    }
+    .tag { font-family: var(--mono); font-size: 9px; font-weight: 800; color: #041022; background: var(--amber); padding: 1px 5px; border-radius: 4px; margin-left: 5px; }
+    .tag.b { background: var(--red); color: #fff; }
+    .bcast-banner {
+      background: rgba(0, 240, 255, 0.13); border: 1px solid rgba(0, 240, 255, 0.55);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #e0f2fe;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ban-banner {
+      background: rgba(255, 51, 85, 0.15); border: 1px solid rgba(255, 51, 85, 0.6);
+      border-radius: 12px; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #fecdd3;
+    }
+    .maint-banner {
+      background: rgba(255, 183, 3, 0.15); border: 1px solid rgba(255, 183, 3, 0.65);
+      border-radius: 12px; padding: 10px 12px; font-size: 11px; font-weight: 700; color: #fde68a;
+    }
+    .adm-open {
+      margin-top: 9px; min-height: 40px; font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--amber);
+      background: rgba(255, 183, 3, 0.1); border: 1px dashed rgba(255, 183, 3, 0.5); border-radius: 10px;
+      padding: 8px; cursor: pointer; width: 100%; text-align: center;
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 14, 0.88); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+      z-index: 150; display: none; align-items: center; justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+    }
+    .modal.open { display: flex; }
+    .panel {
+      width: 100%; max-width: 600px; max-height: 86dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      background: #0a162e; border: 1px solid var(--cyan); border-radius: 16px; padding: 15px;
+    }
+    .p-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .x-btn { background: rgba(255, 255, 255, 0.12); border: none; color: #fff; min-width: 34px; min-height: 34px; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
+    .adm-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    @media (max-width: 520px) { .adm-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .atab {
+      min-height: 36px; background: rgba(13, 27, 54, 0.8); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--muted);
+      border-radius: 9px; padding: 6px 4px; font-family: var(--mono); font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .atab.active { background: linear-gradient(135deg, rgba(255, 183, 3, 0.25), rgba(255, 107, 0, 0.25)); border-color: var(--amber); color: #fff; }
+    .presets { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pr-btn {
+      min-height: 30px; background: rgba(13, 27, 54, 0.88); border: 1px solid rgba(0, 240, 255, 0.3); color: var(--text);
+      border-radius: 7px; padding: 4px 8px; font-family: var(--mono); font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .adm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    @media (max-width: 480px) { .adm-grid { grid-template-columns: repeat(3, 1fr); } }
+    .ag-btn {
+      min-height: 36px; background: rgba(13, 27, 54, 0.85); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--muted);
+      border-radius: 8px; padding: 7px 3px; font-family: var(--mono); font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .ag-btn.school { background: rgba(255, 107, 0, 0.25); border-color: var(--orange); color: #fff; }
+    .act-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .m-btn {
+      min-height: 32px; border: 1px solid rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.12); color: var(--cyan);
+      font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 5px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .m-btn.warn { border-color: rgba(255, 183, 3, 0.5); background: rgba(255, 183, 3, 0.15); color: var(--amber); }
+    .m-btn.bad { border-color: rgba(255, 51, 85, 0.55); background: rgba(255, 51, 85, 0.16); color: #fda4af; }
+    .m-btn.ok { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .err { font-family: var(--mono); font-size: 11px; color: #fda4af; margin-top: 5px; min-height: 14px; }
+    .empty { font-size: 12px; color: var(--muted); text-align: center; padding: 10px 0; }
+    .toast {
+      position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: #08132a; border: 1px solid var(--cyan); color: #fff; padding: 8px 14px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; z-index: 220; transition: transform 0.22s ease; max-width: calc(100vw - 24px); text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div id="app-wrap" class="wrap" style="display:none;">
+    <header class="card top">
+      <div class="title">📡 ЯМАЛБЕТ LIVE</div>
+      <div class="row">
+        <button type="button" id="open-transfer" class="btn">💸 Перевод</button>
+        <button type="button" id="open-leaders" class="btn">🏆 Рейтинг</button>
+        <button type="button" id="open-auth" class="user-btn">
+          <span id="hdr-role">АККАУНТ</span> • <strong id="hdr-user">—</strong> ▾
+        </button>
+        <div id="hdr-bal" class="bal">1 000 ❄️</div>
+      </div>
+    </header>
+
+    <div id="bcast-notice" class="bcast-banner" style="display:none;">
+      <span id="bcast-text"></span>
+      <button type="button" id="hide-bcast" class="m-btn" style="flex-shrink:0;">✕</button>
+    </div>
+    <div id="maint-notice" class="maint-banner" style="display:none;"></div>
+    <div id="ban-notice" class="ban-banner" style="display:none;"></div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="head">
+          <h2>Погода • Новый Уренгой</h2>
+          <button type="button" id="refresh-w" class="btn">↻ API</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><small>Сейчас</small><strong id="w-temp">--°C</strong></div>
+          <div class="metric"><small>Ветер</small><strong id="w-wind">-- м/с</strong></div>
+          <div class="metric"><small>Влажность</small><strong id="w-hum">--%</strong></div>
+          <div class="metric"><small>На смену</small><strong id="w-target">--°C</strong></div>
+        </div>
+        <div id="w-stat" class="meta">Загрузка погоды...</div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <h2>Ставка по шкале ЯНАО</h2>
+          <span id="shift-badge" class="badge">06:00 • 1 СМЕНА</span>
+        </div>
+
+        <div class="two">
+          <div class="box">
+            <label class="lbl" for="bet-date">Дата</label>
+            <input type="date" id="bet-date" />
+          </div>
+          <div class="box">
+            <span class="lbl">Смена</span>
+            <div class="shifts">
+              <button type="button" class="s-btn active" data-shift="1">1 смена</button>
+              <button type="button" class="s-btn" data-shift="2">2 смена</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="lbl">Класс (1–11)</span>
+        <div id="grades" class="grades"></div>
+
+        <div class="sel-card">
+          <div>
+            <strong id="sel-title">6 класс</strong>
+            <div id="sel-sub" class="meta">Порог ЯНАО: ≤ -31°C</div>
+          </div>
+          <div class="picks">
+            <button type="button" id="pick-yes" class="p-btn active">
+              <small>Актировка</small>
+              <strong id="coef-yes">1.50</strong>
+            </button>
+            <button type="button" id="pick-no" class="p-btn">
+              <small>В школу</small>
+              <strong id="coef-no">2.20</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="sub-row">
+          <div class="box">
+            <label class="lbl" for="stake">Ставка (❄️)</label>
+            <input type="number" id="stake" inputmode="numeric" pattern="[0-9]*" min="10" max="100000000" value="100" />
+          </div>
+          <button type="button" id="place-btn" class="main-btn">
+            Поставить • <span id="win-prev">0 ❄️</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="head">
+        <h2>Мои ставки</h2>
+        <span id="open-cnt" class="badge">0 открыто</span>
+      </div>
+      <div id="bets-list" class="list"></div>
+      <button type="button" id="open-adm" class="adm-open" style="display:none;">👑 Панель владельца</button>
+    </section>
+  </div>
+
+  <div id="transfer-modal" class="modal">
+    <div class="panel">
+      <div class="p-head">
+        <h3>💸 Перевод из своего баланса</h3>
+        <button type="button" id="close-transfer" class="x-btn">✕</button>
+      </div>
+      <div class="box" style="margin-bottom:8px;">
+        <span class="lbl">Ваш баланс</span>
+        <strong id="tr-my-bal" style="font-family:var(--mono);color:var(--amber);">1 000 ❄️</strong>
+      </div>
+      <div class="box" style="margin-bottom:8px;">
+        <label class="lbl" for="tr-to">Кому перевести</label>
+        <select id="tr-to"></select>
+      </div>
+      <div class="box">
+        <label class="lbl" for="tr-amt">Сумма (❄️)</label>
+        <input type="number" id="tr-amt" inputmode="numeric" pattern="[0-9]*" min="1" value="100" />
+      </div>
+      <div id="tr-err" class="err"></div>
+      <button type="button" id="tr-send" class="sec-btn green">Перевести игроку</button>
+    </div>
+  </div>
+
+  <div id="leaders-modal" class="modal">
+    <div class="panel">
+      <div class="p-head">
+        <h3>🏆 Таблица игроков</h3>
+        <div class="row">
+          <button type="button" id="ref-leaders" class="btn">↻</button>
+          <button type="button" id="close-leaders" class="x-btn">✕</button>
+        </div>
+      </div>
+      <div id="leaders-list" class="list"></div>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="modal open">
+    <div class="panel">
+      <div class="p-head">
+        <h3 id="auth-head-title">🔐 Вход или регистрация</h3>
+        <button type="button" id="close-auth" class="x-btn">✕</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="two" style="margin-bottom:8px;">
+          <button type="button" id="tab-reg" class="s-btn active">Регистрация</button>
+          <button type="button" id="tab-log" class="s-btn">Вход</button>
+        </div>
+        <div class="box" style="margin-bottom:8px;">
+          <label class="lbl" for="auth-u">Логин (изменить после создания нельзя)</label>
+          <input type="text" id="auth-u" placeholder="Никнейм" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" />
+        </div>
+        <div class="box">
+          <label class="lbl" for="auth-p">Пароль (от 6 символов, буквы + цифры)</label>
+          <input type="password" id="auth-p" placeholder="Например: Frost2026" autocapitalize="none" autocorrect="off" autocomplete="current-password" />
+        </div>
+        <div id="auth-err" class="err"></div>
+        <button type="submit" id="auth-sub" class="sec-btn green">Продолжить</button>
+      </form>
+
+      <div id="self-pwd-box" class="box" style="margin-top:10px; display:none;">
+        <span class="lbl">Сменить пароль своего аккаунта (<span id="self-pwd-user"></span>)</span>
+        <div class="meta" style="margin-bottom:6px;">Никнейм менять нельзя, пароль можно обновить в любой момент.</div>
+        <input type="password" id="self-new-pwd" placeholder="Новый пароль (буквы + цифры, от 6 симв.)" autocapitalize="none" autocorrect="off" />
+        <div id="self-pwd-err" class="err"></div>
+        <button type="button" id="self-save-pwd" class="sec-btn sm" style="margin-top:4px;">Сохранить новый пароль</button>
+      </div>
+
+      <button type="button" id="auth-logout" class="sec-btn red" style="display:none;">Выйти из аккаунта</button>
+      <div id="saved-accs" class="list" style="margin-top:9px;"></div>
+    </div>
+  </div>
+
+  <div id="adm-modal" class="modal">
+    <div class="panel">
+      <div class="p-head">
+        <h3>👑 Панель владельца</h3>
+        <div class="row">
+          <span id="adm-sync-pill" class="pill err">Локальный кэш</span>
+          <button type="button" id="close-adm" class="x-btn">✕</button>
+        </div>
+      </div>
+
+      <div class="adm-tabs">
+        <button type="button" class="atab active" data-atab="results">⚡ Итоги и ставки</button>
+        <button type="button" class="atab" data-atab="players">👥 Игроки</button>
+        <button type="button" class="atab" data-atab="economy">❄️ Казна и рассылка</button>
+        <button type="button" class="atab" data-atab="logs">📜 Журнал</button>
+      </div>
+
+      <div id="atab-results">
+        <div class="two">
+          <div class="box">
+            <label class="lbl" for="adm-date">Дата итога</label>
+            <input type="date" id="adm-date" />
+          </div>
+          <div class="box">
+            <span class="lbl">Смена</span>
+            <div class="shifts">
+              <button type="button" class="s-btn active" data-ashift="1">1 смена</button>
+              <button type="button" class="s-btn" data-ashift="2">2 смена</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:8px;">
+          <span class="lbl">Приём ставок на выбранную дату и смену</span>
+          <div class="row" style="justify-content:space-between;">
+            <span id="slot-pause-status" class="meta">Ставки открыты</span>
+            <button type="button" id="toggle-slot-pause" class="m-btn warn">Поставить на паузу</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <span class="lbl">Шаблоны и автоподстановка погоды</span>
+          <div class="presets">
+            <button type="button" class="pr-btn" data-preset="api">🌡 По погоде API</button>
+            <button type="button" class="pr-btn" data-preset="all-school">🏫 Все в школу</button>
+            <button type="button" class="pr-btn" data-preset="all-akt">❄️ Все актировка</button>
+            <button type="button" class="pr-btn" data-preset="akt-1-4">1–4 кл актировка</button>
+            <button type="button" class="pr-btn" data-preset="akt-1-8">1–8 кл актировка</button>
+          </div>
+          <span class="lbl">Классы, которые ПОШЛИ в школу (остальные — актировка)</span>
+          <div id="adm-grid" class="adm-grid"></div>
+          <div id="adm-info" class="meta">Ставок за дату и смену: 0</div>
+        </div>
+
+        <button type="button" id="apply-btn" class="sec-btn green">⚡ Зафиксировать итог</button>
+
+        <div class="box" style="margin-top:10px;">
+          <span class="lbl">Ставки за выбранную дату и смену (возврат / удаление)</span>
+          <div id="adm-bets-list" class="list" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div id="atab-players" style="display:none;">
+        <div class="box" style="margin-bottom:9px;">
+          <label class="lbl" for="adm-ban-reason">Причина бана (по умолчанию: Нарушение правил)</label>
+          <input type="text" id="adm-ban-reason" placeholder="Причина бана..." />
+        </div>
+        <div class="box" style="margin-bottom:9px;">
+          <span class="lbl">Сменить пароль игроку (ники менять нельзя)</span>
+          <div class="two" style="margin-bottom:6px;">
+            <select id="adm-pwd-to"></select>
+            <input type="text" id="adm-pwd-val" placeholder="Новый пароль (буквы+цифры)" autocapitalize="none" autocorrect="off" />
+          </div>
+          <button type="button" id="adm-pwd-btn" class="sec-btn sm">Обновить пароль игроку</button>
+        </div>
+        <div id="roles-list" class="list"></div>
+      </div>
+
+      <div id="atab-economy" style="display:none;">
+        <div class="box" style="margin-bottom:9px;">
+          <label class="lbl" for="bcast-inp">📢 Сообщение всем пользователям</label>
+          <input type="text" id="bcast-inp" placeholder="Текст объявления для всех игроков..." />
+          <div class="row" style="margin-top:6px;">
+            <button type="button" id="bcast-send-btn" class="sec-btn sm green" style="flex:1;">Отправить всем</button>
+            <button type="button" id="bcast-clear-btn" class="m-btn bad">Снять объявление</button>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:9px;">
+          <span class="lbl">Режим «Техработы»</span>
+          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+            <span id="maint-status-lbl" class="meta">Выключен</span>
+            <button type="button" id="toggle-maint-btn" class="m-btn warn">Включить техработы</button>
+          </div>
+          <label class="lbl" for="maint-msg-inp">Текст уведомления для игроков</label>
+          <input type="text" id="maint-msg-inp" placeholder="Идут технические работы, ставки временно закрыты." />
+        </div>
+
+        <div class="box" style="margin-bottom:9px;">
+          <span class="lbl">Начислить себе валюту (❄️)</span>
+          <div class="two" style="margin-bottom:0; grid-template-columns: 1fr 1.2fr;">
+            <input type="number" id="mint-val" inputmode="numeric" pattern="[0-9]*" min="1" value="50000" />
+            <button type="button" id="mint-btn" class="sec-btn amber" style="margin-top:0;">Начислить</button>
+          </div>
+        </div>
+
+        <div class="box" style="margin-bottom:9px;">
+          <span class="lbl">Задать точный баланс игроку (❄️)</span>
+          <div class="two" style="margin-bottom:6px;">
+            <select id="adm-set-to"></select>
+            <input type="number" id="adm-set-amt" inputmode="numeric" pattern="[0-9]*" min="0" value="5000" />
+          </div>
+          <button type="button" id="adm-set-btn" class="sec-btn sm green">Установить баланс</button>
+        </div>
+
+        <div class="box" style="margin-bottom:9px;">
+          <span class="lbl">Выдать валюту игроку из своего баланса</span>
+          <div class="two" style="margin-bottom:6px;">
+            <select id="adm-give-to"></select>
+            <input type="number" id="adm-give-amt" inputmode="numeric" pattern="[0-9]*" min="1" value="1000" />
+          </div>
+          <button type="button" id="adm-give-btn" class="sec-btn sm" style="margin-top:0;">Передать из своего баланса</button>
+        </div>
+
+        <div class="box">
+          <span class="lbl">Сброс и чистка</span>
+          <button type="button" id="wipe-all-bets-btn" class="sec-btn red" style="margin-top:4px;">🗑 Удалить все ставки всех игроков</button>
+          <button type="button" id="reset-all-bals-btn" class="sec-btn ghost">♻️ Вернуть всем баланс 1 000 ❄️ и снять баны</button>
+        </div>
+      </div>
+
+      <div id="atab-logs" style="display:none;">
+        <div class="box">
+          <span class="lbl">Последние действия и переводы</span>
+          <div id="adm-logs-list" class="list" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://api.open-meteo.com/v1/forecast?latitude=66.0845&longitude=76.6810&current=temperature_2m,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,wind_speed_10m&timezone=Asia%2FYekaterinburg';
+    const SB_URL = 'https://rsmeomzabpkejrtsdnbv.supabase.co';
+    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzbWVvbXphYnBrZWpydHNkbmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NjkzMzAsImV4cCI6MjExMjE0NTMzMH0.fis2hysJpP0SU8_eVaYPBjTl2tgiNc0DjjjFBZ4vqao'.trim();
+    const STORE = 'yamalbet_yanao_v10';
+
+    const YANAO_TABLE = {
+      0:  { 4: -36, 6: -37, 7: -39, 8: -40, 9: -41, 11: -42 },
+      1:  { 4: -36, 6: -37, 7: -39, 8: -40, 9: -41, 11: -42 },
+      2:  { 4: -35, 6: -36, 7: -38, 8: -39, 9: -40, 11: -41 },
+      3:  { 4: -34, 6: -35, 7: -37, 8: -38, 9: -39, 11: -40 },
+      4:  { 4: -33, 6: -35, 7: -36, 8: -38, 9: -39, 11: -40 },
+      5:  { 4: -32, 6: -34, 7: -36, 8: -37, 9: -38, 11: -39 },
+      6:  { 4: -31, 6: -33, 7: -35, 8: -36, 9: -38, 11: -39 },
+      7:  { 4: -29, 6: -32, 7: -34, 8: -36, 9: -37, 11: -38 },
+      8:  { 4: -27, 6: -30, 7: -33, 8: -35, 9: -36, 11: -38 },
+      9:  { 4: -25, 6: -29, 7: -32, 8: -34, 9: -36, 11: -37 },
+      10: { 4: -24, 6: -27, 7: -30, 8: -33, 9: -35, 11: -37 },
+      11: { 4: -22, 6: -25, 7: -29, 8: -32, 9: -34, 11: -36 },
+      12: { 4: -20, 6: -24, 7: -28, 8: -31, 9: -33, 11: -35 },
+      13: { 4: -19, 6: -22, 7: -26, 8: -30, 9: -32, 11: -34 },
+      14: { 4: -18, 6: -21, 7: -25, 8: -28, 9: -31, 11: -34 },
+      15: { 4: -14, 6: -19, 7: -23, 8: -27, 9: -30, 11: -33 },
+      16: { 4: -14, 6: -18, 7: -22, 8: -26, 9: -29, 11: -33 },
+      17: { 4: -14, 6: -17, 7: -20, 8: -24, 9: -28, 11: -32 },
+      18: { 4: -14, 6: -17, 7: -20, 8: -24, 9: -27, 11: -31 },
+      19: { 4: -14, 6: -14, 7: -14, 8: -23, 9: -24, 11: -30 },
+      20: { 4: -14, 6: -14, 7: -14, 8: -14, 9: -24, 11: -29 }
+    };
+
+    function getThresholdYanao(gradeNum, windMs) {
+      const w = Math.max(0, Math.min(20, Math.round(windMs)));
+      const row = YANAO_TABLE[w];
+      if (gradeNum <= 4) return row[4];
+      if (gradeNum <= 6) return row[6];
+      if (gradeNum === 7) return row[7];
+      if (gradeNum === 8) return row[8];
+      if (gradeNum === 9) return row[9];
+      return row[11];
+    }
+
+    function calcRealisticOdds(gradeNum, tempC, windMs) {
+      const threshold = getThresholdYanao(gradeNum, windMs);
+      const diff = threshold - tempC;
+      const rawProbYes = 1 / (1 + Math.exp(-diff * 0.58));
+      const pYes = Math.min(0.93, Math.max(0.07, rawProbYes));
+      const pNo = 1 - pYes;
+      const margin = 0.94;
+      return {
+        threshold,
+        probPct: Math.round(pYes * 100),
+        coefYes: Math.max(1.05, Math.min(13.5, Number((margin / pYes).toFixed(2)))),
+        coefNo: Math.max(1.05, Math.min(13.5, Number((margin / pNo).toFixed(2))))
+      };
+    }
+
+    function validatePassword(pwd) {
+      const s = String(pwd || '');
+      if (s.length < 6) return 'Пароль должен быть не короче 6 символов';
+      if (!/[A-Za-zА-Яа-яЁё]/.test(s)) return 'Пароль должен содержать хотя бы одну букву';
+      if (!/\d/.test(s)) return 'Пароль должен содержать хотя бы одну цифру';
+      return '';
+    }
+
+    function fnvHash(pin) {
+      let h = 2166136261;
+      for (let i = 0; i < pin.length; i++) { h ^= pin.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return 'fnv_' + (h >>> 0).toString(16);
+    }
+
+    async function hashPin(pin) {
+      const fallback = fnvHash(pin);
+      if (!window.crypto?.subtle || typeof TextEncoder === 'undefined') return fallback;
+      try {
+        const digestPromise = crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+        const d = await Promise.race([
+          digestPromise,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
+        ]);
+        return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function fetchWithTimeout(url, opts = {}, ms = 6000) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+      return fetch(url, { ...opts, signal: ctrl ? ctrl.signal : undefined })
+        .finally(() => { if (timer) clearTimeout(timer); });
+    }
+
+    const makeAcc = (u, pinHash = null, plainPass = '', isAdmin = false, isBanned = false, banReason = '') => ({
+      username: u,
+      pinHash,
+      plainPass: String(plainPass || ''),
+      isAdmin: Boolean(isAdmin),
+      isBanned: Boolean(isBanned),
+      banReason: String(banReason || ''),
+      balance: 1000,
+      bets: []
+    });
+
+    const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const fmtDate = iso => iso ? iso.split('-').reverse().join('.') : '';
+    const fmtNum = n => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const kmhToMs = kmh => Math.round((Number(kmh) || 0) / 3.6);
+    const escHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const state = {
+      user: null,
+      accounts: {},
+      date: todayISO(),
+      shift: '1',
+      grade: 6,
+      side: 'yes',
+      weather: null,
+      authMode: 'register',
+      authBusy: false,
+      admTab: 'results',
+      admShift: '1',
+      schoolGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      pausedSlots: [],
+      maintenance: { enabled: false, message: 'Идут технические работы, ставки временно закрыты.' },
+      broadcast: { id: '', text: '' },
+      dismissedBroadcastId: '',
+      configDirty: false,
+      logs: [],
+      dirtyUsers: new Set(),
+      syncQueue: Promise.resolve(),
+      pullInFlight: null
+    };
+
+    const isLoggedIn = () => Boolean(state.user && state.accounts[state.user]);
+    const acc = () => (isLoggedIn() ? state.accounts[state.user] : null);
+    const isAdmin = () => Boolean(acc()?.isAdmin);
+    const isBanned = () => Boolean(acc()?.isBanned);
+    const slotKey = (d, s) => `${d}_${s}`;
+    const isSlotPaused = (d, s) => state.pausedSlots.includes(slotKey(d, s));
+
+    function addLog(text) {
+      const ts = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, ts, text });
+      if (state.logs.length > 60) state.logs.length = 60;
+    }
+
+    function markDirty(username) {
+      if (username) state.dirtyUsers.add(username);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function setSync(ok, txt, tip = '') {
+      const p = document.getElementById('adm-sync-pill');
+      if (!p) return;
+      p.textContent = txt;
+      p.title = tip || txt;
+      p.className = `pill ${ok ? 'ok' : 'err'}`;
+    }
+
+    const saveLocal = () => {
+      try {
+        localStorage.setItem(STORE, JSON.stringify({
+          user: state.user,
+          accounts: state.accounts,
+          pausedSlots: state.pausedSlots,
+          maintenance: state.maintenance,
+          broadcast: state.broadcast,
+          dismissedBroadcastId: state.dismissedBroadcastId,
+          logs: state.logs
+        }));
+      } catch (_) {}
+    };
+    const rHdrs = () => ({ apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, Accept: 'application/json' });
+    const wHdrs = () => ({ 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, Prefer: 'resolution=merge-duplicates,return=minimal' });
+
+    function pushCloud() {
+      saveLocal();
+      if (!SB_KEY) return Promise.resolve();
+      state.syncQueue = state.syncQueue.catch(() => {}).then(async () => {
+        const snapshotUsers = Array.from(state.dirtyUsers);
+        try {
+          const players = Object.values(state.accounts).map(a => ({
+            username: a.username,
+            password_hash: a.pinHash || null,
+            plain_password: String(a.plainPass || ''),
+            is_admin: Boolean(a.isAdmin),
+            is_banned: Boolean(a.isBanned),
+            ban_reason: String(a.banReason || ''),
+            balance: Math.max(0, Math.round(Number(a.balance) || 0)),
+            updated_at: new Date().toISOString()
+          }));
+
+          let pRes = await fetchWithTimeout(`${SB_URL}/rest/v1/players?on_conflict=username`, { method: 'POST', headers: wHdrs(), body: JSON.stringify(players) });
+          if (!pRes.ok) {
+            const fallbackPlayers = players.map(({ plain_password, is_banned, ban_reason, ...rest }) => rest);
+            pRes = await fetchWithTimeout(`${SB_URL}/rest/v1/players?on_conflict=username`, { method: 'POST', headers: wHdrs(), body: JSON.stringify(fallbackPlayers) });
+          }
+          if (!pRes.ok) throw new Error(`${pRes.status}: ${await pRes.text()}`);
+
+          const bets = [];
+          for (const a of Object.values(state.accounts)) {
+            for (const b of (a.bets || [])) {
+              bets.push({
+                id: String(b.id), username: a.username, date_str: String(b.dateStr), shift: String(b.shift),
+                class_id: String(b.grade), class_name: `${b.grade} класс`, side: String(b.side), coef: Number(b.coef),
+                stake: Math.round(Number(b.stake) || 0), potential_win: Math.round(Number(b.potentialWin) || 0),
+                forecast_temp_at_bet: Math.round(Number(b.tempC) || 0), status: String(b.status || 'pending')
+              });
+            }
+          }
+          if (bets.length) {
+            const bRes = await fetchWithTimeout(`${SB_URL}/rest/v1/bets?on_conflict=id`, { method: 'POST', headers: wHdrs(), body: JSON.stringify(bets) });
+            if (!bRes.ok) throw new Error(`${bRes.status}: ${await bRes.text()}`);
+          }
+
+          const cfgSnapshot = JSON.stringify({
+            pausedSlots: state.pausedSlots,
+            maintenance: state.maintenance,
+            broadcast: state.broadcast
+          });
+          const cfgRes = await fetchWithTimeout(`${SB_URL}/rest/v1/app_config?on_conflict=id`, {
+            method: 'POST',
+            headers: wHdrs(),
+            body: JSON.stringify([{
+              id: 'main',
+              payload: JSON.parse(cfgSnapshot),
+              updated_at: new Date().toISOString()
+            }])
+          });
+          if (cfgRes.ok) {
+            const curCfg = JSON.stringify({
+              pausedSlots: state.pausedSlots,
+              maintenance: state.maintenance,
+              broadcast: state.broadcast
+            });
+            if (curCfg === cfgSnapshot) state.configDirty = false;
+          }
+
+          if (state.logs.length) {
+            const logRows = state.logs.slice(0, 60).map(l => ({
+              id: String(l.id),
+              actor: String(state.user || 'system'),
+              message: String(l.text)
+            }));
+            await fetchWithTimeout(`${SB_URL}/rest/v1/audit_logs?on_conflict=id`, {
+              method: 'POST',
+              headers: wHdrs(),
+              body: JSON.stringify(logRows)
+            }).catch(() => {});
+          }
+
+          for (const u of snapshotUsers) {
+            const cur = state.accounts[u];
+            if (cur && Math.round(Number(cur._queuedBalance)) === Math.round(Number(cur.balance))) {
+              state.dirtyUsers.delete(u);
+            }
+          }
+          setSync(true, 'База онлайн', 'Синхронизировано');
+        } catch (e) {
+          setSync(false, 'Локальный кэш', (e?.message || 'Ошибка').slice(0, 120));
+        }
+      });
+      return state.syncQueue;
+    }
+
+    async function pullCloud(notify = false) {
+      if (!SB_KEY) return;
+      await state.syncQueue.catch(() => {});
+      if (state.pullInFlight) return state.pullInFlight;
+
+      state.pullInFlight = (async () => {
+        try {
+          const [pRes, bRes, cRes] = await Promise.all([
+            fetchWithTimeout(`${SB_URL}/rest/v1/players?select=*`, { headers: rHdrs(), cache: 'no-store' }),
+            fetchWithTimeout(`${SB_URL}/rest/v1/bets?select=*`, { headers: rHdrs(), cache: 'no-store' }),
+            fetchWithTimeout(`${SB_URL}/rest/v1/app_config?id=eq.main&select=payload`, { headers: rHdrs(), cache: 'no-store' }).catch(() => null)
+          ]);
+          if (!pRes.ok || !bRes.ok) throw new Error('Ошибка чтения базы');
+          const [pRows, bRows] = await Promise.all([pRes.json(), bRes.json()]);
+          const map = {};
+          for (const p of (pRows || [])) {
+            if (p.username === 'Игрок_1' && !p.password_hash) continue;
+            map[p.username] = {
+              username: p.username,
+              pinHash: p.password_hash || null,
+              plainPass: String(p.plain_password || ''),
+              isAdmin: Boolean(p.is_admin),
+              isBanned: Boolean(p.is_banned),
+              banReason: String(p.ban_reason || ''),
+              balance: Number(p.balance) ?? 1000,
+              bets: []
+            };
+          }
+          for (const r of (bRows || [])) {
+            if (!map[r.username]) map[r.username] = makeAcc(r.username);
+            map[r.username].bets.push({
+              id: r.id, dateStr: r.date_str, shift: r.shift, grade: Number(r.class_id) || 6,
+              side: r.side, coef: Number(r.coef), stake: Number(r.stake), potentialWin: Number(r.potential_win),
+              tempC: Number(r.forecast_temp_at_bet), status: r.status
+            });
+          }
+          for (const [u, rAcc] of Object.entries(map)) {
+            const lAcc = state.accounts[u];
+            const bMap = new Map();
+            for (const b of (lAcc?.bets || [])) if (b?.id) bMap.set(b.id, b);
+            for (const b of (rAcc.bets || [])) if (b?.id) bMap.set(b.id, b);
+            const keepLocal = state.dirtyUsers.has(u) && lAcc && Number.isFinite(Number(lAcc.balance));
+            state.accounts[u] = {
+              username: u,
+              pinHash: rAcc.pinHash || lAcc?.pinHash || null,
+              plainPass: rAcc.plainPass || lAcc?.plainPass || '',
+              isAdmin: keepLocal && typeof lAcc.isAdmin === 'boolean' ? lAcc.isAdmin : (typeof rAcc.isAdmin === 'boolean' ? rAcc.isAdmin : Boolean(lAcc?.isAdmin)),
+              isBanned: keepLocal && typeof lAcc.isBanned === 'boolean' ? lAcc.isBanned : (typeof rAcc.isBanned === 'boolean' ? rAcc.isBanned : Boolean(lAcc?.isBanned)),
+              banReason: keepLocal ? (lAcc.banReason ?? rAcc.banReason ?? '') : (rAcc.banReason || lAcc?.banReason || ''),
+              balance: keepLocal ? Number(lAcc.balance) : (Number.isFinite(Number(rAcc.balance)) ? Number(rAcc.balance) : (lAcc?.balance ?? 1000)),
+              bets: Array.from(bMap.values())
+            };
+          }
+
+          if (cRes && cRes.ok && !state.configDirty) {
+            const cRows = await cRes.json();
+            const pl = cRows?.[0]?.payload;
+            if (pl && typeof pl === 'object') {
+              if (Array.isArray(pl.pausedSlots)) state.pausedSlots = pl.pausedSlots;
+              if (pl.maintenance && typeof pl.maintenance === 'object') state.maintenance = { ...state.maintenance, ...pl.maintenance };
+              if (pl.broadcast && typeof pl.broadcast === 'object') state.broadcast = { ...state.broadcast, ...pl.broadcast };
+              const maintInp = document.getElementById('maint-msg-inp');
+              if (maintInp && document.activeElement !== maintInp) maintInp.value = state.maintenance?.message || '';
+              const bcastInp = document.getElementById('bcast-inp');
+              if (bcastInp && document.activeElement !== bcastInp) bcastInp.value = state.broadcast?.text || '';
+            }
+          }
+
+          const lRes = await fetchWithTimeout(`${SB_URL}/rest/v1/audit_logs?select=*&order=created_at.desc&limit=60`, {
+            headers: rHdrs(),
+            cache: 'no-store'
+          }).catch(() => null);
+          if (lRes && lRes.ok) {
+            const lRows = await lRes.json();
+            if (Array.isArray(lRows) && lRows.length) {
+              state.logs = lRows.map(r => ({
+                id: r.id,
+                ts: r.created_at
+                  ? new Date(r.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+                  : '--:--',
+                text: r.message
+              }));
+            }
+          }
+
+          saveLocal();
+          renderAll();
+          setSync(true, 'База онлайн', 'Обновлено');
+          if (notify) toast('Данные обновлены');
+        } catch (e) {
+          setSync(false, 'Локальный кэш', e?.message || 'Ошибка');
+          if (notify) toast(e?.message || 'Ошибка обновления');
+        } finally {
+          state.pullInFlight = null;
+        }
+      })();
+
+      return state.pullInFlight;
+    }
+
+    function getWeatherFor(dateStr, shift) {
+      const hr = shift === '1' ? '06:00' : '11:00';
+      const key = `${dateStr}T${hr}`;
+      const times = state.weather?.hourly?.time;
+      const temps = state.weather?.hourly?.temperature_2m;
+      const winds = state.weather?.hourly?.wind_speed_10m;
+      if (Array.isArray(times)) {
+        const i = times.indexOf(key);
+        if (i !== -1 && typeof temps?.[i] === 'number') {
+          const w = typeof winds?.[i] === 'number' ? kmhToMs(winds[i]) : kmhToMs(state.weather?.current?.wind_speed_10m ?? 18);
+          return { tempC: Math.round(temps[i]), windMs: w, hr };
+        }
+      }
+      const curT = state.weather?.current?.temperature_2m;
+      const curW = state.weather?.current?.wind_speed_10m;
+      return { tempC: typeof curT === 'number' ? Math.round(curT) : -28, windMs: typeof curW === 'number' ? kmhToMs(curW) : 5, hr };
+    }
+
+    function getTargetWeather() {
+      return getWeatherFor(state.date, state.shift);
+    }
+
+    async function fetchWeather() {
+      document.getElementById('w-stat').textContent = 'Обновление погоды...';
+      try {
+        const res = await fetchWithTimeout(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.weather = await res.json();
+        const c = state.weather.current || {};
+        const t = Math.round(c.temperature_2m ?? 0);
+        document.getElementById('w-temp').textContent = `${t > 0 ? '+' : ''}${t}°C`;
+        document.getElementById('w-wind').textContent = `${kmhToMs(c.wind_speed_10m)} м/с`;
+        document.getElementById('w-hum').textContent = `${Math.round(c.relative_humidity_2m ?? 0)}%`;
+        document.getElementById('w-stat').textContent = `Обновлено в ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+      } catch (e) {
+        document.getElementById('w-stat').textContent = `Ошибка погоды: ${e?.message || 'сеть'}`;
+      }
+      renderBetting();
+    }
+
+    function renderBetting() {
+      const { tempC, windMs, hr } = getTargetWeather();
+      document.getElementById('w-target').textContent = `${tempC > 0 ? '+' : ''}${tempC}°C / ${windMs}м/с`;
+      document.getElementById('shift-badge').textContent = `${hr} • ${state.shift} СМЕНА`;
+
+      const gWrap = document.getElementById('grades');
+      gWrap.innerHTML = Array.from({ length: 11 }, (_, i) => i + 1)
+        .map(g => `<button type="button" class="g-btn ${g === state.grade ? 'active' : ''}" data-g="${g}">${g} кл</button>`).join('');
+      gWrap.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { state.grade = Number(b.dataset.g); renderBetting(); }));
+
+      const odds = calcRealisticOdds(state.grade, tempC, windMs);
+      document.getElementById('sel-title').textContent = `${state.grade} класс (${fmtDate(state.date)}, ${state.shift} см.)`;
+      document.getElementById('sel-sub').textContent = `Порог ЯНАО при ${windMs} м/с: ≤ ${odds.threshold}°C • Прогноз: ${tempC}°C (шанс актировки ~${odds.probPct}%)`;
+
+      document.getElementById('coef-yes').textContent = odds.coefYes.toFixed(2);
+      document.getElementById('coef-no').textContent = odds.coefNo.toFixed(2);
+      document.getElementById('pick-yes').classList.toggle('active', state.side === 'yes');
+      document.getElementById('pick-no').classList.toggle('active', state.side === 'no');
+
+      const coef = state.side === 'yes' ? odds.coefYes : odds.coefNo;
+      const stake = Math.max(10, parseInt(document.getElementById('stake').value, 10) || 0);
+      document.getElementById('win-prev').textContent = `${fmtNum(Math.round(stake * coef))} ❄️`;
+
+      const slotPaused = isSlotPaused(state.date, state.shift);
+      const maintBlock = Boolean(state.maintenance?.enabled) && !isAdmin();
+      const placeBtn = document.getElementById('place-btn');
+      placeBtn.disabled = !isLoggedIn() || isBanned() || slotPaused || maintBlock;
+      placeBtn.innerHTML = slotPaused
+        ? 'Приём ставок на паузе'
+        : `Поставить • <span id="win-prev">${fmtNum(Math.round(stake * coef))} ❄️</span>`;
+    }
+
+    async function placeBet() {
+      if (!isLoggedIn()) { openAuth(); return; }
+      if (isBanned()) { toast('Аккаунт заблокирован'); return; }
+      if (state.maintenance?.enabled && !isAdmin()) { toast('Идут технические работы'); return; }
+      if (isSlotPaused(state.date, state.shift)) { toast('Ставки на эту дату и смену на паузе'); return; }
+
+      const a = acc();
+      const stake = Math.max(10, parseInt(document.getElementById('stake').value, 10) || 0);
+      if (stake > a.balance) { toast('Недостаточно средств'); return; }
+
+      const { tempC, windMs } = getTargetWeather();
+      const odds = calcRealisticOdds(state.grade, tempC, windMs);
+      const coef = state.side === 'yes' ? odds.coefYes : odds.coefNo;
+
+      a.balance = Math.max(0, Math.round(Number(a.balance) || 0) - stake);
+      a._queuedBalance = a.balance;
+      markDirty(a.username);
+      a.bets.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        dateStr: state.date, shift: state.shift, grade: state.grade, side: state.side,
+        coef, stake, potentialWin: Math.round(stake * coef), tempC, status: 'pending'
+      });
+
+      addLog(`${a.username}: ставка ${fmtNum(stake)} ❄️ на ${state.grade} кл (${state.side === 'yes' ? 'актировка' : 'в школу'}, ${fmtDate(state.date)} ${state.shift} см.)`);
+      renderAll();
+      toast(`Ставка на ${state.grade} класс: ${fmtNum(stake)} ❄️`);
+      await pushCloud();
+    }
+
+    async function sendFromOwnBalance(targetName, rawAmount, errElId) {
+      if (!isLoggedIn()) { openAuth(); return false; }
+      if (isBanned()) { toast('Аккаунт заблокирован'); return false; }
+      const errEl = errElId ? document.getElementById(errElId) : null;
+      if (errEl) errEl.textContent = '';
+
+      const sender = acc();
+      const recipient = state.accounts[targetName];
+      const amount = Math.floor(Number(rawAmount) || 0);
+
+      if (!recipient) {
+        const msg = 'Выберите игрока';
+        if (errEl) errEl.textContent = msg; else toast(msg);
+        return false;
+      }
+      if (recipient.username === sender.username) {
+        const msg = 'Нельзя перевести самому себе';
+        if (errEl) errEl.textContent = msg; else toast(msg);
+        return false;
+      }
+      if (amount < 1) {
+        const msg = 'Сумма должна быть больше 0';
+        if (errEl) errEl.textContent = msg; else toast(msg);
+        return false;
+      }
+      if (amount > (Number(sender.balance) || 0)) {
+        const msg = 'Недостаточно средств на вашем балансе';
+        if (errEl) errEl.textContent = msg; else toast(msg);
+        return false;
+      }
+
+      sender.balance = Math.max(0, Math.round(Number(sender.balance) || 0) - amount);
+      recipient.balance = Math.max(0, Math.round(Number(recipient.balance) || 0) + amount);
+      sender._queuedBalance = sender.balance;
+      recipient._queuedBalance = recipient.balance;
+      markDirty(sender.username);
+      markDirty(recipient.username);
+
+      addLog(`Перевод ${fmtNum(amount)} ❄️: ${sender.username} → ${recipient.username}`);
+      renderAll();
+      toast(`Переведено ${fmtNum(amount)} ❄️ игроку ${recipient.username}`);
+      await pushCloud();
+      return true;
+    }
+
+    function fillRecipientSelects() {
+      const a = acc();
+      const allSorted = Object.values(state.accounts).sort((x, y) => x.username.localeCompare(y.username, 'ru'));
+      const others = allSorted.filter(p => p.username !== state.user);
+
+      const otherOpts = others.length
+        ? others.map(p => `<option value="${escHtml(p.username)}">${escHtml(p.username)} (${fmtNum(p.balance)} ❄️)</option>`).join('')
+        : '<option value="">Нет других игроков</option>';
+
+      const allOpts = allSorted.length
+        ? allSorted.map(p => `<option value="${escHtml(p.username)}">${escHtml(p.username)} (${fmtNum(p.balance)} ❄️)</option>`).join('')
+        : '<option value="">Нет игроков</option>';
+
+      const trSel = document.getElementById('tr-to');
+      if (trSel) trSel.innerHTML = otherOpts;
+
+      const admGiveSel = document.getElementById('adm-give-to');
+      if (admGiveSel) admGiveSel.innerHTML = otherOpts;
+
+      const admSetSel = document.getElementById('adm-set-to');
+      if (admSetSel) admSetSel.innerHTML = allOpts;
+
+      const admPwdSel = document.getElementById('adm-pwd-to');
+      if (admPwdSel) admPwdSel.innerHTML = allOpts;
+
+      const myBal = document.getElementById('tr-my-bal');
+      if (myBal) myBal.textContent = `${fmtNum(a ? a.balance : 0)} ❄️`;
+    }
+
+    function renderBets() {
+      const a = acc();
+      const list = document.getElementById('bets-list');
+      if (!a) {
+        document.getElementById('open-cnt').textContent = '0 открыто';
+        list.innerHTML = '<div class="empty">Войдите или зарегистрируйтесь.</div>';
+        return;
+      }
+      document.getElementById('open-cnt').textContent = `${a.bets.filter(b => b.status === 'pending').length} открыто`;
+      if (!a.bets.length) { list.innerHTML = '<div class="empty">Ставок пока нет.</div>'; return; }
+      list.innerHTML = a.bets.map(b => {
+        const sLbl = b.side === 'yes' ? 'Актировка' : 'В школу';
+        let stLbl = 'ОЖИДАЕТ';
+        let bCls = '';
+        if (b.status === 'won') stLbl = `+${fmtNum(b.potentialWin)} ❄️`;
+        else if (b.status === 'lost') stLbl = 'НЕ ЗАШЛА';
+        else if (b.status === 'refunded') { stLbl = `ВОЗВРАТ ${fmtNum(b.stake)} ❄️`; bCls = 'refund'; }
+        return `
+          <div class="item ${b.status}">
+            <div>
+              <strong>${b.grade} класс • ${sLbl} • ×${b.coef.toFixed(2)}</strong>
+              <div class="meta">${fmtDate(b.dateStr)} (${b.shift} см.) • Ставка ${fmtNum(b.stake)} ❄️</div>
+            </div>
+            <span class="badge ${bCls}">${stLbl}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaders() {
+      const sorted = Object.values(state.accounts).sort((a, b) => (b.balance || 0) - (a.balance || 0));
+      document.getElementById('leaders-list').innerHTML = sorted.length
+        ? sorted.map((p, i) => `
+          <div class="item ${p.isBanned ? 'banned' : (p.isAdmin ? 'adm' : '')}">
+            <div>
+              <strong>#${i + 1} ${escHtml(p.username)}${p.username === state.user ? ' (вы)' : ''}${p.isAdmin ? '<span class="tag">АДМИН</span>' : ''}${p.isBanned ? '<span class="tag b">БАН</span>' : ''}</strong>
+              <div class="meta">Ставок: ${p.bets?.length || 0} • Зашло: ${(p.bets || []).filter(x => x.status === 'won').length}</div>
+            </div>
+            <strong>${fmtNum(p.balance)} ❄️</strong>
+          </div>
+        `).join('')
+        : '<div class="empty">Пока нет зарегистрированных игроков.</div>';
+    }
+
+    function openAuth() {
+      const logged = isLoggedIn();
+      document.getElementById('auth-err').textContent = '';
+      document.getElementById('auth-u').value = '';
+      document.getElementById('auth-p').value = '';
+      document.getElementById('self-pwd-err').textContent = '';
+      document.getElementById('self-new-pwd').value = '';
+      document.getElementById('tab-reg').classList.toggle('active', state.authMode === 'register');
+      document.getElementById('tab-log').classList.toggle('active', state.authMode === 'login');
+      document.getElementById('close-auth').style.display = logged ? 'inline-block' : 'none';
+      document.getElementById('auth-logout').style.display = logged ? 'block' : 'none';
+      document.getElementById('auth-head-title').textContent = logged ? '👤 Аккаунт и пароль' : '🔐 Вход или регистрация';
+
+      const selfBox = document.getElementById('self-pwd-box');
+      if (logged) {
+        selfBox.style.display = 'block';
+        document.getElementById('self-pwd-user').textContent = state.user;
+      } else {
+        selfBox.style.display = 'none';
+      }
+
+      document.getElementById('saved-accs').innerHTML = Object.values(state.accounts).map(p => `
+        <div class="item ${p.isBanned ? 'banned' : (p.isAdmin ? 'adm' : '')}" style="cursor:pointer;" data-u="${escHtml(p.username)}">
+          <strong>${escHtml(p.username)}${p.isAdmin ? '<span class="tag">АДМИН</span>' : ''}${p.isBanned ? '<span class="tag b">БАН</span>' : ''}</strong>
+          <span class="meta">${fmtNum(p.balance)} ❄️</span>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-u]').forEach(el => el.addEventListener('click', () => {
+        const t = state.accounts[el.dataset.u];
+        if (!t) return;
+        state.authMode = 'login';
+        document.getElementById('tab-reg').classList.remove('active');
+        document.getElementById('tab-log').classList.add('active');
+        document.getElementById('auth-u').value = t.username;
+        document.getElementById('auth-p').focus();
+      }));
+
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function setAuthBusy(busy) {
+      state.authBusy = busy;
+      const btn = document.getElementById('auth-sub');
+      btn.disabled = busy;
+      btn.textContent = busy ? 'Выполняется...' : 'Продолжить';
+    }
+
+    async function submitAuth(e) {
+      if (e) e.preventDefault();
+      if (state.authBusy) return;
+
+      const u = document.getElementById('auth-u').value.trim();
+      const p = document.getElementById('auth-p').value;
+      const err = document.getElementById('auth-err');
+      err.textContent = '';
+
+      if (u.length < 2) { err.textContent = 'Логин от 2 символов'; return; }
+      const pwdErr = state.authMode === 'register' ? validatePassword(p) : (p.length < 4 ? 'Введите пароль' : '');
+      if (pwdErr) { err.textContent = pwdErr; return; }
+
+      setAuthBusy(true);
+      try {
+        await pullCloud(false);
+        const h = await hashPin(p);
+        if (state.authMode === 'register') {
+          if (state.accounts[u]) { err.textContent = 'Логин уже занят'; return; }
+          state.accounts[u] = makeAcc(u, h, p, false, false, '');
+          state.user = u;
+          markDirty(u);
+          addLog(`Регистрация игрока ${u}`);
+          saveLocal();
+          renderAll();
+          document.getElementById('auth-modal').classList.remove('open');
+          toast(`Аккаунт ${u} создан`);
+          await pushCloud();
+        } else {
+          const ex = state.accounts[u];
+          if (!ex || (ex.pinHash && ex.pinHash !== h && ex.plainPass !== p)) {
+            err.textContent = 'Неверный логин или пароль';
+            return;
+          }
+          if (!ex.pinHash) ex.pinHash = h;
+          if (!ex.plainPass) ex.plainPass = p;
+          state.user = u;
+          markDirty(u);
+          saveLocal();
+          renderAll();
+          document.getElementById('auth-modal').classList.remove('open');
+          toast(`Вход: ${u}`);
+          await pushCloud();
+        }
+      } catch (ex) {
+        err.textContent = `Сбой: ${ex?.message || 'повторите попытку'}`;
+      } finally {
+        setAuthBusy(false);
+      }
+    }
+
+    async function changeOwnPassword() {
+      const a = acc();
+      const errEl = document.getElementById('self-pwd-err');
+      const inp = document.getElementById('self-new-pwd');
+      errEl.textContent = '';
+      if (!a) return;
+      const errMsg = validatePassword(inp.value);
+      if (errMsg) { errEl.textContent = errMsg; return; }
+      const newPass = inp.value;
+      a.pinHash = await hashPin(newPass);
+      a.plainPass = newPass;
+      markDirty(a.username);
+      addLog(`Игрок ${a.username} сменил свой пароль`);
+      inp.value = '';
+      saveLocal();
+      renderAll();
+      toast('Пароль обновлён');
+      await pushCloud();
+    }
+
+    function switchAdmTab(tab) {
+      state.admTab = tab;
+      document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+      document.getElementById('atab-results').style.display = tab === 'results' ? 'block' : 'none';
+      document.getElementById('atab-players').style.display = tab === 'players' ? 'block' : 'none';
+      document.getElementById('atab-economy').style.display = tab === 'economy' ? 'block' : 'none';
+      document.getElementById('atab-logs').style.display = tab === 'logs' ? 'block' : 'none';
+      if (tab === 'logs') renderLogsAdmin();
+    }
+
+    async function deletePlayerCloud(username) {
+      await fetchWithTimeout(`${SB_URL}/rest/v1/bets?username=eq.${encodeURIComponent(username)}`, {
+        method: 'DELETE', headers: rHdrs()
+      }).catch(() => {});
+      await fetchWithTimeout(`${SB_URL}/rest/v1/players?username=eq.${encodeURIComponent(username)}`, {
+        method: 'DELETE', headers: rHdrs()
+      }).catch(() => {});
+    }
+
+    async function deleteBetCloud(betId) {
+      await fetchWithTimeout(`${SB_URL}/rest/v1/bets?id=eq.${encodeURIComponent(betId)}`, {
+        method: 'DELETE', headers: rHdrs()
+      }).catch(() => {});
+    }
+
+    function renderPlayersAdmin() {
+      const list = Object.values(state.accounts).sort((a, b) => a.username.localeCompare(b.username, 'ru'));
+      document.getElementById('roles-list').innerHTML = list.map(p => {
+        const isSelf = p.username === state.user;
+        const passText = p.plainPass ? escHtml(p.plainPass) : 'не сохранён (создан до обновления)';
+        return `
+          <div class="item ${p.isBanned ? 'banned' : (p.isAdmin ? 'adm' : '')}">
+            <div>
+              <strong>${escHtml(p.username)}${isSelf ? ' (вы)' : ''}${p.isAdmin ? '<span class="tag">АДМИН</span>' : ''}${p.isBanned ? '<span class="tag b">БАН</span>' : ''}</strong>
+              <div class="meta">Баланс: ${fmtNum(p.balance)} ❄️ • Ставок: ${(p.bets || []).length}${p.isBanned && p.banReason ? ` • Причина: ${escHtml(p.banReason)}` : ''}</div>
+              <div class="pwd-badge">🔑 Пароль: ${passText}</div>
+            </div>
+            <div class="act-row">
+              <button type="button" class="m-btn warn" data-zero="${escHtml(p.username)}">Обнулить</button>
+              <button type="button" class="m-btn" data-role="${escHtml(p.username)}">${p.isAdmin ? 'Снять адм.' : 'В админы'}</button>
+              ${!isSelf ? `<button type="button" class="m-btn ${p.isBanned ? 'ok' : 'bad'}" data-ban="${escHtml(p.username)}">${p.isBanned ? 'Разбанить' : 'Забанить'}</button>` : ''}
+              ${!isSelf ? `<button type="button" class="m-btn bad" data-del="${escHtml(p.username)}">Удалить</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-zero]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const t = state.accounts[btn.dataset.zero];
+        if (!t) return;
+        t.balance = 0;
+        t._queuedBalance = 0;
+        t.bets = [];
+        markDirty(t.username);
+        addLog(`Владелец обнулил баланс и ставки: ${t.username}`);
+        renderAll();
+        toast(`${t.username}: баланс и ставки обнулены`);
+        await pushCloud();
+      }));
+
+      document.querySelectorAll('[data-role]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const t = state.accounts[btn.dataset.role];
+        if (!t) return;
+        t.isAdmin = !t.isAdmin;
+        markDirty(t.username);
+        addLog(`Владелец ${t.isAdmin ? 'выдал права админа' : 'снял права админа'}: ${t.username}`);
+        renderAll();
+        toast(`${t.username}: ${t.isAdmin ? 'выдан админ' : 'снят админ'}`);
+        await pushCloud();
+      }));
+
+      document.querySelectorAll('[data-ban]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const t = state.accounts[btn.dataset.ban];
+        if (!t || t.username === state.user) return;
+        t.isBanned = !t.isBanned;
+        t.banReason = t.isBanned ? (document.getElementById('adm-ban-reason').value.trim() || 'Нарушение правил') : '';
+        markDirty(t.username);
+        addLog(t.isBanned ? `Бан ${t.username} (${t.banReason})` : `Разбан ${t.username}`);
+        renderAll();
+        toast(t.isBanned ? `${t.username} забанен` : `${t.username} разбанен`);
+        await pushCloud();
+      }));
+
+      document.querySelectorAll('[data-del]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const uname = btn.dataset.del;
+        if (!uname || uname === state.user) return;
+        delete state.accounts[uname];
+        state.dirtyUsers.delete(uname);
+        addLog(`Удалён аккаунт ${uname}`);
+        renderAll();
+        toast(`Игрок ${uname} удалён`);
+        await deletePlayerCloud(uname);
+        await pushCloud();
+      }));
+    }
+
+    function applyPreset(kind) {
+      const d = document.getElementById('adm-date').value;
+      const w = getWeatherFor(d, state.admShift);
+      if (kind === 'all-school') {
+        state.schoolGrades = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      } else if (kind === 'all-akt') {
+        state.schoolGrades = [];
+      } else if (kind === 'akt-1-4') {
+        state.schoolGrades = [5, 6, 7, 8, 9, 10, 11];
+      } else if (kind === 'akt-1-8') {
+        state.schoolGrades = [9, 10, 11];
+      } else if (kind === 'api') {
+        const school = [];
+        for (let g = 1; g <= 11; g++) {
+          const thr = getThresholdYanao(g, w.windMs);
+          const isAkt = w.tempC <= thr;
+          if (!isAkt) school.push(g);
+        }
+        state.schoolGrades = school;
+        toast(`Погода ${w.tempC}°C / ${w.windMs} м/с применена`);
+      }
+      renderAdmGrid();
+    }
+
+    function renderAdmBetsForSlot(dateStr, shift) {
+      const box = document.getElementById('adm-bets-list');
+      const rows = [];
+      for (const p of Object.values(state.accounts)) {
+        for (const b of (p.bets || [])) {
+          if (b.dateStr === dateStr && b.shift === shift) rows.push({ player: p, bet: b });
+        }
+      }
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">Ставок на выбранную дату и смену нет.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(({ player: p, bet: b }) => {
+        const sideTxt = b.side === 'yes' ? 'Актировка' : 'В школу';
+        return `
+          <div class="item ${b.status}">
+            <div>
+              <strong>${escHtml(p.username)} • ${b.grade} кл • ${sideTxt}</strong>
+              <div class="meta">Ставка ${fmtNum(b.stake)} ❄️ • ×${Number(b.coef).toFixed(2)} • Статус: ${b.status}</div>
+            </div>
+            <div class="act-row">
+              ${b.status !== 'refunded' ? `<button type="button" class="m-btn warn" data-ref-u="${escHtml(p.username)}" data-ref-b="${escHtml(b.id)}">Возврат</button>` : ''}
+              <button type="button" class="m-btn bad" data-rm-u="${escHtml(p.username)}" data-rm-b="${escHtml(b.id)}">Удалить</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-ref-b]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const p = state.accounts[btn.dataset.refU];
+        const b = p?.bets?.find(x => String(x.id) === btn.dataset.refB);
+        if (!p || !b || b.status === 'refunded') return;
+        let curBal = Math.max(0, Math.round(Number(p.balance) || 0));
+        if (b.status === 'won') curBal = Math.max(0, curBal - (Number(b.potentialWin) || 0));
+        curBal += (Number(b.stake) || 0);
+        b.status = 'refunded';
+        p.balance = curBal;
+        p._queuedBalance = p.balance;
+        markDirty(p.username);
+        addLog(`Возврат ставки ${fmtNum(b.stake)} ❄️ игроку ${p.username} (${b.grade} кл)`);
+        renderAll();
+        toast(`Возвращено ${fmtNum(b.stake)} ❄️ игроку ${p.username}`);
+        await pushCloud();
+      }));
+
+      box.querySelectorAll('[data-rm-b]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const p = state.accounts[btn.dataset.rmU];
+        if (!p) return;
+        const idx = (p.bets || []).findIndex(x => String(x.id) === btn.dataset.rmB);
+        if (idx === -1) return;
+        const [removed] = p.bets.splice(idx, 1);
+        markDirty(p.username);
+        addLog(`Удалена ставка ${removed.grade} кл игрока ${p.username}`);
+        renderAll();
+        toast('Ставка удалена');
+        await deleteBetCloud(removed.id);
+        await pushCloud();
+      }));
+    }
+
+    function renderAdmGrid() {
+      const d = document.getElementById('adm-date').value || state.date;
+      const paused = isSlotPaused(d, state.admShift);
+      document.getElementById('slot-pause-status').textContent = paused
+        ? `На паузе (${fmtDate(d)}, ${state.admShift} см.)`
+        : `Приём открыт (${fmtDate(d)}, ${state.admShift} см.)`;
+      document.getElementById('toggle-slot-pause').textContent = paused ? 'Снять паузу' : 'Поставить на паузу';
+
+      document.getElementById('adm-grid').innerHTML = Array.from({ length: 11 }, (_, i) => i + 1).map(g => {
+        const went = state.schoolGrades.includes(g);
+        return `<button type="button" class="ag-btn ${went ? 'school' : ''}" data-ag="${g}">${g} кл • ${went ? 'Школа' : 'Акт.'}</button>`;
+      }).join('');
+      document.querySelectorAll('[data-ag]').forEach(b => b.addEventListener('click', () => {
+        const g = Number(b.dataset.ag);
+        const i = state.schoolGrades.indexOf(g);
+        if (i === -1) state.schoolGrades.push(g); else state.schoolGrades.splice(i, 1);
+        renderAdmGrid();
+      }));
+
+      let cnt = 0;
+      for (const p of Object.values(state.accounts)) cnt += (p.bets || []).filter(b => b.dateStr === d && b.shift === state.admShift).length;
+      document.getElementById('adm-info').textContent = `Ставок на ${fmtDate(d)} (${state.admShift} см.): ${cnt}`;
+      renderAdmBetsForSlot(d, state.admShift);
+    }
+
+    function renderLogsAdmin() {
+      const box = document.getElementById('adm-logs-list');
+      if (!state.logs.length) {
+        box.innerHTML = '<div class="empty">Записей пока нет.</div>';
+        return;
+      }
+      box.innerHTML = state.logs.map(l => `
+        <div class="item">
+          <div style="font-size:11px;">${escHtml(l.text)}</div>
+          <span class="meta">${escHtml(l.ts)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderBroadcastBanner() {
+      const el = document.getElementById('bcast-notice');
+      const txtEl = document.getElementById('bcast-text');
+      const bc = state.broadcast || {};
+      if (bc.text && bc.id && bc.id !== state.dismissedBroadcastId) {
+        el.style.display = 'flex';
+        txtEl.textContent = `📢 ${bc.text}`;
+      } else {
+        el.style.display = 'none';
+      }
+    }
+
+    function renderMaintenanceBanner() {
+      const el = document.getElementById('maint-notice');
+      const m = state.maintenance || {};
+      if (m.enabled) {
+        el.style.display = 'block';
+        el.textContent = `🛠 Техработы: ${m.message || 'Идут технические работы, ставки временно закрыты.'}`;
+      } else {
+        el.style.display = 'none';
+      }
+      const stLbl = document.getElementById('maint-status-lbl');
+      const stBtn = document.getElementById('toggle-maint-btn');
+      if (stLbl) stLbl.textContent = m.enabled ? 'Включен' : 'Выключен';
+      if (stBtn) stBtn.textContent = m.enabled ? 'Выключить техработы' : 'Включить техработы';
+    }
+
+    async function applyResult() {
+      if (!isAdmin()) return;
+      const d = document.getElementById('adm-date').value;
+      let won = 0, lost = 0, sum = 0;
+      for (const p of Object.values(state.accounts)) {
+        for (const b of (p.bets || [])) {
+          if (b.dateStr !== d || b.shift !== state.admShift || b.status === 'refunded') continue;
+          const went = state.schoolGrades.includes(Number(b.grade));
+          const right = b.side === 'no' ? went : !went;
+          if (right) {
+            if (b.status !== 'won') { b.status = 'won'; p.balance = Math.round(Number(p.balance) || 0) + b.potentialWin; sum += b.potentialWin; }
+            won++;
+          } else {
+            if (b.status === 'won') p.balance = Math.max(0, Math.round(Number(p.balance) || 0) - b.potentialWin);
+            b.status = 'lost';
+            lost++;
+          }
+        }
+        p._queuedBalance = p.balance;
+        markDirty(p.username);
+      }
+      if (!won && !lost) { toast('Нет ставок на дату и смену'); return; }
+      addLog(`Итог ${fmtDate(d)} (${state.admShift} см.): зашло ${won}, мимо ${lost}, выплат +${fmtNum(sum)} ❄️`);
+      renderAll();
+      toast(`Зашло: ${won}, мимо: ${lost} (+${fmtNum(sum)} ❄️)`);
+      await pushCloud();
+    }
+
+    function renderAll() {
+      const logged = isLoggedIn();
+      const appWrap = document.getElementById('app-wrap');
+
+      if (!logged) {
+        appWrap.style.display = 'none';
+        document.getElementById('adm-modal').classList.remove('open');
+        document.getElementById('transfer-modal').classList.remove('open');
+        document.getElementById('leaders-modal').classList.remove('open');
+        openAuth();
+        return;
+      }
+
+      appWrap.style.display = 'flex';
+      const a = acc();
+      const adm = isAdmin();
+      const ban = isBanned();
+
+      document.getElementById('hdr-user').textContent = a.username;
+      document.getElementById('hdr-role').textContent = ban ? 'БАН' : (adm ? 'ВЛАДЕЛЕЦ' : 'АККАУНТ');
+      document.getElementById('open-auth').className = `user-btn ${adm ? 'adm' : ''}`;
+      document.getElementById('hdr-bal').textContent = `${fmtNum(a.balance)} ❄️`;
+      document.getElementById('open-adm').style.display = adm ? 'inline-block' : 'none';
+      if (!adm) document.getElementById('adm-modal').classList.remove('open');
+
+      renderBroadcastBanner();
+      renderMaintenanceBanner();
+
+      const banEl = document.getElementById('ban-notice');
+      if (ban) {
+        banEl.style.display = 'block';
+        banEl.textContent = `⛔ Аккаунт «${a.username}» заблокирован владельцем. Причина: ${a.banReason || 'Нарушение правил'}. Ставки и переводы недоступны.`;
+      } else {
+        banEl.style.display = 'none';
+      }
+
+      fillRecipientSelects();
+      renderBetting();
+      renderBets();
+      renderLeaders();
+      if (document.getElementById('adm-modal').classList.contains('open') && adm) {
+        renderPlayersAdmin();
+        renderAdmGrid();
+        if (state.admTab === 'logs') renderLogsAdmin();
+      }
+    }
+
+    function init() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE) || 'null');
+        if (raw?.accounts && typeof raw.accounts === 'object') state.accounts = raw.accounts;
+        if (raw?.user && state.accounts[raw.user]) state.user = raw.user;
+        if (Array.isArray(raw?.pausedSlots)) state.pausedSlots = raw.pausedSlots;
+        if (raw?.maintenance && typeof raw.maintenance === 'object') state.maintenance = { ...state.maintenance, ...raw.maintenance };
+        if (raw?.broadcast && typeof raw.broadcast === 'object') state.broadcast = { ...state.broadcast, ...raw.broadcast };
+        if (typeof raw?.dismissedBroadcastId === 'string') state.dismissedBroadcastId = raw.dismissedBroadcastId;
+        if (Array.isArray(raw?.logs)) state.logs = raw.logs;
+      } catch (_) {}
+
+      const maintInp = document.getElementById('maint-msg-inp');
+      if (maintInp) maintInp.value = state.maintenance?.message || '';
+      const bcastInp = document.getElementById('bcast-inp');
+      if (bcastInp) bcastInp.value = state.broadcast?.text || '';
+
+      const di = document.getElementById('bet-date');
+      di.value = state.date;
+      di.addEventListener('change', e => { state.date = e.target.value || todayISO(); renderBetting(); });
+
+      document.querySelectorAll('[data-shift]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-shift]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.shift = b.dataset.shift;
+        renderBetting();
+      }));
+
+      document.getElementById('pick-yes').addEventListener('click', () => { state.side = 'yes'; renderBetting(); });
+      document.getElementById('pick-no').addEventListener('click', () => { state.side = 'no'; renderBetting(); });
+      document.getElementById('stake').addEventListener('input', renderBetting);
+      document.getElementById('place-btn').addEventListener('click', placeBet);
+      document.getElementById('refresh-w').addEventListener('click', fetchWeather);
+
+      document.getElementById('hide-bcast').addEventListener('click', () => {
+        state.dismissedBroadcastId = state.broadcast?.id || '';
+        saveLocal();
+        renderBroadcastBanner();
+      });
+
+      document.getElementById('open-transfer').addEventListener('click', async () => {
+        if (!isLoggedIn()) { openAuth(); return; }
+        if (isBanned()) { toast('Аккаунт заблокирован'); return; }
+        await pullCloud(false);
+        fillRecipientSelects();
+        document.getElementById('tr-err').textContent = '';
+        document.getElementById('tr-amt').value = '100';
+        document.getElementById('transfer-modal').classList.add('open');
+      });
+      document.getElementById('close-transfer').addEventListener('click', () => document.getElementById('transfer-modal').classList.remove('open'));
+      document.getElementById('tr-send').addEventListener('click', async () => {
+        const ok = await sendFromOwnBalance(
+          document.getElementById('tr-to').value,
+          document.getElementById('tr-amt').value,
+          'tr-err'
+        );
+        if (ok) document.getElementById('transfer-modal').classList.remove('open');
+      });
+
+      document.getElementById('open-leaders').addEventListener('click', () => { renderLeaders(); document.getElementById('leaders-modal').classList.add('open'); pullCloud(false); });
+      document.getElementById('close-leaders').addEventListener('click', () => document.getElementById('leaders-modal').classList.remove('open'));
+      document.getElementById('ref-leaders').addEventListener('click', () => pullCloud(true));
+
+      document.getElementById('open-auth').addEventListener('click', openAuth);
+      document.getElementById('close-auth').addEventListener('click', () => {
+        if (!isLoggedIn()) return;
+        document.getElementById('auth-modal').classList.remove('open');
+      });
+      document.getElementById('tab-reg').addEventListener('click', () => { state.authMode = 'register'; openAuth(); });
+      document.getElementById('tab-log').addEventListener('click', () => { state.authMode = 'login'; openAuth(); });
+      document.getElementById('auth-form').addEventListener('submit', submitAuth);
+      document.getElementById('self-save-pwd').addEventListener('click', changeOwnPassword);
+      document.getElementById('auth-logout').addEventListener('click', () => {
+        state.user = null;
+        saveLocal();
+        renderAll();
+      });
+
+      document.getElementById('open-adm').addEventListener('click', () => {
+        if (!isAdmin()) return;
+        document.getElementById('adm-date').value = state.date;
+        state.admShift = state.shift;
+        document.querySelectorAll('[data-ashift]').forEach(b => b.classList.toggle('active', b.dataset.ashift === state.admShift));
+        switchAdmTab(state.admTab);
+        fillRecipientSelects();
+        renderPlayersAdmin();
+        renderAdmGrid();
+        document.getElementById('adm-modal').classList.add('open');
+      });
+      document.getElementById('close-adm').addEventListener('click', () => document.getElementById('adm-modal').classList.remove('open'));
+
+      document.querySelectorAll('[data-atab]').forEach(b => b.addEventListener('click', () => switchAdmTab(b.dataset.atab)));
+
+      document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+      document.getElementById('adm-pwd-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const tName = document.getElementById('adm-pwd-to').value;
+        const t = state.accounts[tName];
+        const newPass = document.getElementById('adm-pwd-val').value;
+        if (!t) { toast('Выберите игрока'); return; }
+        const errMsg = validatePassword(newPass);
+        if (errMsg) { toast(errMsg); return; }
+        t.pinHash = await hashPin(newPass);
+        t.plainPass = newPass;
+        markDirty(t.username);
+        addLog(`Владелец сменил пароль игроку ${t.username}`);
+        document.getElementById('adm-pwd-val').value = '';
+        renderAll();
+        toast(`Пароль для ${t.username} обновлён`);
+        await pushCloud();
+      });
+
+      document.getElementById('bcast-send-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const txt = document.getElementById('bcast-inp').value.trim();
+        if (!txt) { toast('Введите текст сообщения'); return; }
+        state.broadcast = { id: String(Date.now()), text: txt };
+        state.dismissedBroadcastId = '';
+        state.configDirty = true;
+        addLog(`Сообщение всем: ${txt}`);
+        renderAll();
+        toast('Сообщение отправлено всем игрокам');
+        await pushCloud();
+      });
+
+      document.getElementById('bcast-clear-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        state.broadcast = { id: '', text: '' };
+        state.configDirty = true;
+        document.getElementById('bcast-inp').value = '';
+        addLog('Объявление для всех снято');
+        renderAll();
+        toast('Объявление снято');
+        await pushCloud();
+      });
+
+      document.getElementById('toggle-slot-pause').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const d = document.getElementById('adm-date').value || state.date;
+        const k = slotKey(d, state.admShift);
+        const idx = state.pausedSlots.indexOf(k);
+        if (idx === -1) {
+          state.pausedSlots.push(k);
+          addLog(`Пауза ставок: ${fmtDate(d)}, ${state.admShift} смена`);
+          toast('Приём ставок поставлен на паузу');
+        } else {
+          state.pausedSlots.splice(idx, 1);
+          addLog(`Снята пауза ставок: ${fmtDate(d)}, ${state.admShift} смена`);
+          toast('Приём ставок возобновлён');
+        }
+        state.configDirty = true;
+        renderAll();
+        await pushCloud();
+      });
+
+      document.getElementById('toggle-maint-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const txt = document.getElementById('maint-msg-inp').value.trim();
+        state.maintenance = {
+          enabled: !state.maintenance?.enabled,
+          message: txt || 'Идут технические работы, ставки временно закрыты.'
+        };
+        state.configDirty = true;
+        addLog(state.maintenance.enabled ? 'Включён режим техработ' : 'Выключен режим техработ');
+        renderAll();
+        toast(state.maintenance.enabled ? 'Техработы включены' : 'Техработы выключены');
+        await pushCloud();
+      });
+
+      document.getElementById('maint-msg-inp').addEventListener('change', async e => {
+        state.maintenance = {
+          enabled: Boolean(state.maintenance?.enabled),
+          message: e.target.value.trim() || 'Идут технические работы, ставки временно закрыты.'
+        };
+        state.configDirty = true;
+        saveLocal();
+        renderMaintenanceBanner();
+        await pushCloud();
+      });
+
+      document.getElementById('mint-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const a = acc();
+        if (!a) return;
+        const v = Math.max(1, parseInt(document.getElementById('mint-val').value, 10) || 0);
+        a.balance = Math.max(0, Math.round(Number(a.balance) || 0) + v);
+        a._queuedBalance = a.balance;
+        markDirty(a.username);
+        addLog(`Начислено себе +${fmtNum(v)} ❄️ (${a.username})`);
+        renderAll();
+        toast(`+${fmtNum(v)} ❄️`);
+        await pushCloud();
+      });
+
+      document.getElementById('adm-set-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        const tName = document.getElementById('adm-set-to').value;
+        const t = state.accounts[tName];
+        if (!t) { toast('Выберите игрока'); return; }
+        const exact = Math.max(0, parseInt(document.getElementById('adm-set-amt').value, 10) || 0);
+        t.balance = exact;
+        t._queuedBalance = exact;
+        markDirty(t.username);
+        addLog(`Задан баланс ${fmtNum(exact)} ❄️ игроку ${t.username}`);
+        renderAll();
+        toast(`${t.username}: баланс ${fmtNum(exact)} ❄️`);
+        await pushCloud();
+      });
+
+      document.getElementById('adm-give-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        await sendFromOwnBalance(
+          document.getElementById('adm-give-to').value,
+          document.getElementById('adm-give-amt').value,
+          null
+        );
+      });
+
+      document.getElementById('wipe-all-bets-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        for (const p of Object.values(state.accounts)) p.bets = [];
+        await fetchWithTimeout(`${SB_URL}/rest/v1/bets?id=neq.___none___`, { method: 'DELETE', headers: rHdrs() }).catch(() => {});
+        addLog('Удалены все ставки всех игроков');
+        renderAll();
+        toast('Все ставки удалены');
+        await pushCloud();
+      });
+
+      document.getElementById('reset-all-bals-btn').addEventListener('click', async () => {
+        if (!isAdmin()) return;
+        for (const p of Object.values(state.accounts)) {
+          p.balance = 1000;
+          p._queuedBalance = 1000;
+          p.isBanned = false;
+          p.banReason = '';
+          markDirty(p.username);
+        }
+        addLog('Сброшены балансы до 1 000 ❄️ и сняты баны');
+        renderAll();
+        toast('Балансы сброшены до 1 000 ❄️, баны сняты');
+        await pushCloud();
+      });
+
+      document.getElementById('adm-date').addEventListener('change', renderAdmGrid);
+      document.querySelectorAll('[data-ashift]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-ashift]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.admShift = b.dataset.ashift;
+        renderAdmGrid();
+      }));
+      document.getElementById('apply-btn').addEventListener('click', applyResult);
+
+      const c = document.getElementById('snow'), ctx = c.getContext('2d');
+      let w = 0, h = 0, fs = [];
+      const rs = () => {
+        w = c.width = innerWidth;
+        h = c.height = Math.max(innerHeight, document.documentElement.clientHeight);
+        fs = Array.from({ length: 40 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.7, v: Math.random() + 0.4 }));
+      };
+      const lp = () => { ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(224,242,254,0.6)'; for (const f of fs) { f.y += f.v; if (f.y > h) { f.y = -5; f.x = Math.random() * w; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); } requestAnimationFrame(lp); };
+      addEventListener('resize', rs); rs(); lp();
+
+      renderAll();
+      fetchWeather();
+      pullCloud(false);
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') pullCloud(false);
+      }, 15000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
